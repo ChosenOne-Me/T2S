@@ -3,1417 +3,629 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VOICEFLOW — Natural Text-to-Speech Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>NovelForge — Novel → Audio Preparation Studio</title>
 <style>
 :root{
-  --bg:#121319;
-  --panel:#1b1d24;
-  --panel-2:#20232b;
-  --line: #2b2e37;
-  --text:#eceef2;
-  --text-dim:#9498a3;
-  --text-faint:#5f6270;
-  --amber:#e8a33d;
-  --amber-dim: #8a6626;
-  --teal:#4fd1c5;
-  --red:#e2685f;
-  --radius: 3px;
-  --font-ui: 'Space Grotesk', system-ui, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --bg:#15161a; --bg2:#1c1e24; --card:#20222a; --card2:#262932;
+  --line:#33363f; --ink:#e9ebf1; --ink-dim:#9aa0ae; --ink-faint:#666c7a;
+  --accent:#8f7bff; --accent2:#5ad1c8; --danger:#ff6b6b; --warn:#e8b84b; --ok:#5ad1c8;
+  --radius:14px; --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
 }
 *{box-sizing:border-box;}
-html,body{height:100%;}
-body{
-  margin:0;
-  background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(232,163,61,0.06), transparent 60%),
-    var(--bg);
-  color:var(--text);
-  font-family:var(--font-ui);
-  -webkit-font-smoothing:antialiased;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:.2px;margin:0 0 6px;}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px;padding:0 6px;}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;}
+.brand b{font-family:var(--serif);font-size:17px;}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink-dim);text-decoration:none;font-size:14px;margin-bottom:2px;cursor:pointer;}
+.nav a:hover{background:var(--card);color:var(--ink);}
+.nav a.active{background:var(--card2);color:var(--ink);border:1px solid var(--line);}
+.nav .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;}
+.main{flex:1;padding:26px 32px;max-width:980px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.demo-badge{font-size:11px;background:rgba(143,123,255,.15);color:var(--accent);border:1px solid rgba(143,123,255,.35);padding:4px 10px;border-radius:20px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+.card.glass{background:linear-gradient(160deg,rgba(143,123,255,.08),rgba(90,209,200,.04));}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.qa{cursor:pointer;transition:transform .15s;}
+.qa:hover{transform:translateY(-2px);border-color:var(--accent);}
+.qa .icon{font-size:20px;margin-bottom:8px;}
+.qa h3{font-size:15px;margin-bottom:4px;}
+.qa p{font-size:12.5px;color:var(--ink-dim);}
+.proj-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);}
+.proj-row:last-child{border-bottom:none;}
+.proj-meta{font-size:12px;color:var(--ink-dim);margin-top:3px;}
+.status-pill{font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(90,209,200,.15);color:var(--ok);}
+.btn{background:var(--accent);color:#fff;border:none;padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:500;}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+.btn.small{padding:6px 11px;font-size:12px;}
+.btn.danger{background:var(--danger);}
+textarea,input[type=text],input[type=number],select{
+  width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+  border-radius:9px;padding:11px 12px;font-size:14px;font-family:inherit;
 }
-::selection{ background: var(--amber); color:#1a1305; }
-a{color:inherit;}
-button{
-  font-family:var(--font-ui);
-  cursor:pointer;
-}
-::-webkit-scrollbar{width:10px; height:10px;}
-::-webkit-scrollbar-track{background:var(--panel);}
-::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
-::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
-
-.btn{
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  color:var(--text-dim);
-  padding:7px 12px;
-  border-radius:var(--radius);
-  font-size:12.5px;
-  font-weight:500;
-  letter-spacing:0.01em;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.btn:hover{ color:var(--text); border-color: var(--text-faint); }
-.btn:active{ transform: translateY(1px); }
-.btn.primary{ background: var(--amber); border-color: var(--amber); color:#1a1305; font-weight:600; }
-.btn.primary:hover{ background:#f0af52; }
-.btn.ghost{ background:transparent; }
-.btn:disabled{ opacity:.35; cursor:not-allowed; }
-.btn.icon{ padding:7px 9px; }
-
-input[type=text], input[type=number], textarea, select{
-  font-family:var(--font-ui);
-  background:var(--bg);
-  border:1px solid var(--line);
-  color:var(--text);
-  border-radius:var(--radius);
-  padding:7px 9px;
-  font-size:13px;
-}
-input[type=text]:focus, textarea:focus, select:focus, input[type=number]:focus, button:focus-visible{
-  outline: 2px solid var(--teal);
-  outline-offset: 1px;
-}
-input[type=range]{
-  -webkit-appearance:none;
-  width:100%;
-  height:3px;
-  background:var(--line);
-  border-radius:2px;
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;
-  width:13px; height:13px; border-radius:50%;
-  background:var(--amber);
-  border:2px solid #1a1305;
-  cursor:pointer;
-  margin-top:-5px;
-}
-input[type=range]::-moz-range-thumb{
-  width:13px; height:13px; border-radius:50%;
-  background:var(--amber); border:2px solid #1a1305; cursor:pointer;
-}
-
-/* ===== Layout ===== */
-.app{ display:flex; flex-direction:column; min-height:100vh; }
-
-header.top{
-  border-bottom:1px solid var(--line);
-  background: linear-gradient(180deg, #16171d, #121319);
-  padding:10px 16px;
-  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-  position:sticky; top:0; z-index:20;
-}
-.brand{ display:flex; align-items:center; gap:9px; margin-right:6px; }
-.brand .mark{
-  width:28px;height:28px;border-radius:6px;
-  background: linear-gradient(135deg, var(--amber), #b5762a);
-  display:flex; align-items:center; justify-content:center;
-  font-family:var(--font-mono); font-weight:700; color:#1a1305; font-size:13px;
-}
-.brand .name{ font-weight:700; letter-spacing:0.04em; font-size:15px; }
-.brand .name span{ color:var(--amber); }
-#projectName{ width:200px; }
-.top .spacer{ flex:1; }
-.top-actions{ display:flex; gap:6px; flex-wrap:wrap; }
-
-main.layout{
-  flex:1;
-  display:grid;
-  grid-template-columns: 1fr 340px;
-  gap:1px;
-  background:var(--line);
-}
-@media (max-width: 920px){
-  main.layout{ grid-template-columns: 1fr; }
-}
-
-.editor-col{ background:var(--bg); display:flex; flex-direction:column; min-width:0; }
-.rail-col{ background:var(--panel); display:flex; flex-direction:column; min-width:0; }
-
-.editor-toolbar{
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-  padding:10px 16px; border-bottom:1px solid var(--line);
-  background:var(--panel);
-}
-.editor-toolbar .stats{
-  margin-left:auto; display:flex; gap:14px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
-}
-.editor-toolbar .stats b{ color:var(--text); font-weight:600; }
-
-.editor-wrap{ position:relative; flex:1; min-height:280px; padding:0 16px 12px; }
-#editor{
-  width:100%; height:100%; min-height:280px; resize:vertical;
-  background:transparent; border:none; outline:none;
-  font-family:var(--font-serif); font-size:19px; line-height:1.75; color:var(--text);
-  padding:18px 4px;
-}
-#editor::placeholder{ color:var(--text-faint); font-style:italic; }
-.dropzone-hint{
-  position:absolute; inset:12px 16px; border:1.5px dashed var(--amber);
-  border-radius:6px; display:none; align-items:center; justify-content:center;
-  background:rgba(232,163,61,0.06); color:var(--amber); font-weight:600; pointer-events:none;
-}
-.editor-wrap.dragging .dropzone-hint{ display:flex; }
-
-/* Timeline */
-.timeline-section{
-  border-top:1px solid var(--line);
-  background:var(--panel);
-  max-height:220px; display:flex; flex-direction:column;
-}
-.timeline-head{
-  padding:8px 16px; display:flex; align-items:center; gap:10px;
-  border-bottom:1px solid var(--line); font-size:11.5px; color:var(--text-dim); letter-spacing:0.04em; text-transform:uppercase;
-}
-.timeline-list{ overflow-y:auto; padding:4px 0; }
-.tl-row{
-  display:flex; gap:10px; padding:6px 16px; font-size:13px; color:var(--text-dim);
-  cursor:pointer; border-left:2px solid transparent;
-}
-.tl-row:hover{ background:var(--panel-2); }
-.tl-row.active{ background: rgba(232,163,61,0.08); border-left-color:var(--amber); color:var(--text); }
-.tl-num{ font-family:var(--font-mono); font-size:11px; color:var(--text-faint); min-width:26px; padding-top:2px; }
-.tl-text{ flex:1; }
-
-/* Rail / tabs */
-.tabs{ display:flex; border-bottom:1px solid var(--line); }
-.tab{
-  flex:1; padding:11px 6px; text-align:center; font-size:12px; font-weight:600;
-  color:var(--text-dim); background:none; border:none; border-bottom:2px solid transparent; letter-spacing:0.02em;
-}
-.tab.active{ color:var(--amber); border-bottom-color:var(--amber); }
-.tab-panel{ display:none; padding:16px; overflow-y:auto; }
-.tab-panel.active{ display:block; }
-
-.field{ margin-bottom:16px; }
-.field label{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px; }
-.field label .val{ font-family:var(--font-mono); color:var(--amber); text-transform:none; letter-spacing:0; }
-.field .row{ display:flex; gap:8px; align-items:center; }
-.field .row .btn{ padding:5px 8px; font-size:11px; }
-
-.section-title{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-faint); margin:0 0 10px; padding-top:4px; border-top:1px solid var(--line); padding-top:14px; }
-.section-title:first-child{ border-top:none; padding-top:0; }
-
-/* Voice list */
-#voiceSearch{ width:100%; margin-bottom:8px; }
-.voice-filters{ display:flex; gap:6px; margin-bottom:10px; }
-.voice-filters select{ flex:1; }
-.voice-list{ max-height:260px; overflow-y:auto; border:1px solid var(--line); border-radius:var(--radius); }
-.voice-item{ display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:12.5px; }
-.voice-item:last-child{ border-bottom:none; }
-.voice-item:hover{ background:var(--panel-2); }
-.voice-item.selected{ background: rgba(232,163,61,0.08); }
-.voice-item .vname{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.voice-item .vlang{ font-family:var(--font-mono); font-size:10px; color:var(--text-faint); }
-.voice-item .vstar{ background:none; border:none; color:var(--text-faint); font-size:14px; padding:2px; }
-.voice-item .vstar.fav{ color:var(--amber); }
-.voice-item .vplay{ background:none; border:none; color:var(--teal); font-size:12px; padding:2px 4px; }
-.voice-empty{ padding:16px 10px; color:var(--text-faint); font-size:12.5px; text-align:center; }
-
-/* Presets */
-.preset-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-.preset-btn{
-  background:var(--bg); border:1px solid var(--line); color:var(--text-dim);
-  padding:9px 8px; font-size:12px; border-radius:var(--radius); text-align:left;
-}
-.preset-btn:hover{ border-color:var(--text-faint); color:var(--text); }
-.preset-btn.active{ border-color:var(--amber); color:var(--amber); background:rgba(232,163,61,0.06); }
-
-/* Pronunciation */
-.pron-add{ display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
-.pron-add .row{ display:flex; gap:6px; }
-.pron-add input{ flex:1; }
-.pron-list{ display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto; }
-.pron-row{ display:flex; align-items:center; gap:6px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:6px 8px; font-size:12px; }
-.pron-row .pr-from{ font-weight:600; color:var(--text); }
-.pron-row .pr-arrow{ color:var(--text-faint); }
-.pron-row .pr-to{ color:var(--teal); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.pron-row button{ background:none; border:none; color:var(--text-faint); font-size:13px; padding:2px 4px; }
-.pron-row button:hover{ color:var(--red); }
-.hint{ font-size:11.5px; color:var(--text-faint); line-height:1.5; margin-top:6px; }
-code.k{ font-family:var(--font-mono); background:var(--bg); border:1px solid var(--line); padding:1px 5px; border-radius:3px; font-size:11px; color:var(--teal); }
-
-/* Transport */
-.transport{
-  border-top:1px solid var(--line);
-  background: linear-gradient(180deg, #17181f, #121319);
-  padding:12px 16px;
-  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
-}
-.transport-controls{ display:flex; align-items:center; gap:6px; }
-.tbtn{
-  width:36px; height:36px; border-radius:50%;
-  background:var(--panel-2); border:1px solid var(--line); color:var(--text);
-  display:flex; align-items:center; justify-content:center; font-size:14px;
-}
-.tbtn:hover{ border-color:var(--amber); }
-.tbtn.play{ width:44px; height:44px; background:var(--amber); color:#1a1305; border-color:var(--amber); font-size:16px; }
-.tbtn.play:hover{ background:#f0af52; }
-.tbtn:disabled{ opacity:.3; cursor:not-allowed; }
-
-.meter{ display:flex; align-items:flex-end; gap:2px; height:28px; flex:1; min-width:110px; max-width:220px; }
-.meter i{ flex:1; background:var(--line); border-radius:1px; height:15%; transition:height .09s linear; }
-.meter i.on{ background: linear-gradient(180deg, var(--amber), var(--amber-dim)); }
-
-.transport-status{ font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); min-width:150px; }
-.transport-status b{ color:var(--amber); }
-.transport-status .state{ color:var(--teal); text-transform:uppercase; letter-spacing:0.05em; font-size:10.5px; margin-left:8px;}
-
-.mini-sliders{ display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; }
-.mini-slider{ display:flex; flex-direction:column; gap:3px; width:110px; }
-.mini-slider label{ font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.05em; display:flex; justify-content:space-between;}
-.mini-slider label b{ color:var(--amber); font-family:var(--font-mono); font-weight:500;}
-
-.current-sentence-highlight{ background: rgba(232,163,61,0.16); border-radius:2px; }
-
-.toast{
-  position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(20px);
-  background:var(--panel-2); border:1px solid var(--line); color:var(--text);
-  padding:10px 16px; border-radius:var(--radius); font-size:12.5px;
-  opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:100;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-}
-.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
-
-.visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-
-@media (prefers-reduced-motion: reduce){
-  *{ transition:none !important; animation:none !important; }
+textarea{resize:vertical;}
+label.field{display:block;font-size:12.5px;color:var(--ink-dim);margin-bottom:6px;}
+.notice{background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.3);color:#e8b84b;padding:10px 14px;border-radius:9px;font-size:13px;margin:12px 0;}
+.checkbox-row{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:13.5px;color:var(--ink-dim);}
+.checkbox-row input{margin-top:3px;}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-faint);margin:18px 0 10px;}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.kv:last-child{border:none;}
+.kv b{color:var(--ink-dim);font-weight:400;font-size:12.5px;}
+.chip{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);color:var(--ink-dim);margin:2px 4px 2px 0;cursor:pointer;}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.chapter-item{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.chapter-item .title{flex:1;}
+.chapter-item .wc{color:var(--ink-faint);font-size:12px;width:80px;}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;width:70px;text-align:center;}
+.tag.pending{background:#33363f;color:var(--ink-dim);}
+.tag.imported{background:rgba(90,209,200,.15);color:var(--ok);}
+.tag.failed{background:rgba(255,107,107,.15);color:var(--danger);}
+.progressbar{height:8px;background:var(--bg2);border-radius:20px;overflow:hidden;margin:8px 0;}
+.progressbar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s;}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+.switch{width:36px;height:20px;border-radius:20px;background:#33363f;position:relative;cursor:pointer;flex-shrink:0;}
+.switch.on{background:var(--accent);}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;}
+.switch.on::after{left:18px;}
+.diff-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;}
+.diff-box .col{background:var(--bg2);border-radius:9px;padding:10px;white-space:pre-wrap;max-height:160px;overflow:auto;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:10px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50;}
+.empty{text-align:center;padding:50px 20px;color:var(--ink-faint);}
+.empty .big{font-size:32px;margin-bottom:8px;}
+.chunklist{max-height:340px;overflow:auto;}
+.chunk-row{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;}
+.mobilenav{display:none;}
+@media(max-width:820px){
+  .sidebar{display:none;}
+  .main{padding:16px;max-width:100%;padding-bottom:80px;}
+  .grid3{grid-template-columns:1fr;}
+  .diff-box{grid-template-columns:1fr;}
+  .mobilenav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);z-index:40;}
+  .mobilenav a{flex:1;text-align:center;padding:10px 2px;color:var(--ink-dim);text-decoration:none;font-size:10px;}
+  .mobilenav a.active{color:var(--accent);}
+  .mobilenav .ic{font-size:17px;display:block;margin-bottom:2px;}
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useMemo,useRef,useEffect} = React;
 
-  <header class="top">
-    <div class="brand">
-      <div class="mark">V</div>
-      <div class="name">VOICE<span>FLOW</span></div>
-    </div>
-    <input type="text" id="projectName" value="Untitled Project" aria-label="Project name">
-    <div class="top-actions">
-      <button class="btn" id="btnNew">New</button>
-      <button class="btn" id="btnSave">Save</button>
-      <button class="btn" id="btnImport">Import .txt</button>
-      <button class="btn" id="btnExport">Export</button>
-      <input type="file" id="fileInput" accept=".txt" class="visually-hidden">
-    </div>
-    <div class="spacer"></div>
-    <div class="top-actions">
-      <span id="autosaveIndicator" class="hint" style="align-self:center;">All changes saved</span>
-    </div>
-  </header>
+// ---------- Demo data ----------
+const DEMO_CHAPTERS = [1,2,3,4,5].map(n=>({
+  id:n, number:n,
+  title:['Beginning','The Old Gate','A Rival Emerges','Trial by Fire','What Remains'][n-1],
+  status:'pending',
+  raw:`<div class="chapter-nav">Home | Login | Advertisement: Try our app!</div>
+<h2>Chapter ${n}: ${['Beginning','The Old Gate','A Rival Emerges','Trial by Fire','What Remains'][n-1]}</h2>
+<p>The   wind   moved through the valley the way it always had, patient and unhurried, carrying with it the smell of cold stone and something older than either of them could name.</p>
+<p>"You're late," said Mira, not looking up.</p>
+<p>"I'm exactly on time," Wren answered. "You're just early out of habit."</p>
+<p>*  *  *</p>
+<p>By the time the sun cleared the ridge, chapter ${n} of their journey had already begun to write itself into the stones underfoot — one more page in a story neither of them had chosen, but both, in their own stubborn way, intended to finish.</p>
+<div class="footer-junk">Share this chapter | Comments (204) | Report a problem</div>`,
+  wordCount: 210 + n*14
+}));
 
-  <main class="layout">
-
-    <!-- EDITOR COLUMN -->
-    <section class="editor-col">
-      <div class="editor-toolbar">
-        <button class="btn icon" id="btnClear" title="Clear text">Clear</button>
-        <button class="btn icon" id="btnPaste" title="Paste from clipboard">Paste</button>
-        <button class="btn icon" id="btnUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
-        <button class="btn icon" id="btnRedo" title="Redo (Ctrl+Y)">↷ Redo</button>
-        <button class="btn icon" id="btnSelectAll" title="Select all">Select All</button>
-        <div class="stats">
-          <span>CHARS <b id="statChars">0</b></span>
-          <span>WORDS <b id="statWords">0</b></span>
-          <span>SENT <b id="statSentences">0</b></span>
-          <span>PARA <b id="statParas">0</b></span>
-        </div>
-      </div>
-      <div class="editor-wrap" id="editorWrap">
-        <textarea id="editor" spellcheck="true" placeholder="Paste or write your script here…
-
-Supports English, Hindi, Hinglish, numbers, symbols and emojis.
-
-Insert speech directions inline:
-[pause:500]  a 500ms silent pause
-[breath]     a short breath pause
-[emphasis]important[/emphasis]
-[strong]very important[/strong]
-[soft]quiet words[/soft]
-
-These tags stay visible in your script but are spoken as delivery cues, not read aloud."></textarea>
-        <div class="dropzone-hint">Drop .txt file to import</div>
-      </div>
-
-      <div class="timeline-section">
-        <div class="timeline-head">
-          <span>Script Timeline</span>
-          <span id="timelineCount" style="margin-left:auto; font-family:var(--font-mono);">0 sentences</span>
-        </div>
-        <div class="timeline-list" id="timelineList">
-          <div class="voice-empty">Your sentences will appear here as you type.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT RAIL -->
-    <section class="rail-col">
-      <div class="tabs">
-        <button class="tab active" data-tab="voice">Voice</button>
-        <button class="tab" data-tab="engine">Engine</button>
-        <button class="tab" data-tab="presets">Presets</button>
-        <button class="tab" data-tab="pron">Pronounce</button>
-      </div>
-
-      <!-- VOICE TAB -->
-      <div class="tab-panel active" id="tab-voice">
-        <div class="section-title">Voice Manager</div>
-        <input type="text" id="voiceSearch" placeholder="Search voices…">
-        <div class="voice-filters">
-          <select id="voiceLangFilter"><option value="">All languages</option></select>
-          <select id="voiceSort">
-            <option value="default">Default order</option>
-            <option value="recent">Recently used</option>
-            <option value="favorites">Favorites first</option>
-          </select>
-        </div>
-        <div class="voice-list" id="voiceList"><div class="voice-empty">Loading voices…</div></div>
-        <div class="hint" id="voiceStatus" style="margin-top:8px;"></div>
-
-        <div class="section-title" style="margin-top:18px;">Language</div>
-        <div class="field">
-          <label>Detected <span class="val" id="detectedLang">—</span></label>
-          <select id="langOverride">
-            <option value="auto">Auto-detect</option>
-            <option value="en">English</option>
-            <option value="hi">Hindi</option>
-            <option value="hi-en">Hinglish</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- ENGINE TAB -->
-      <div class="tab-panel" id="tab-engine">
-        <div class="section-title">Basic Controls</div>
-        <div class="field">
-          <label>Speed <span class="val" id="rateVal">1.00x</span></label>
-          <input type="range" id="rateSlider" min="0.5" max="2" step="0.05" value="1">
-        </div>
-        <div class="field">
-          <label>Pitch <span class="val" id="pitchVal">1.00</span></label>
-          <input type="range" id="pitchSlider" min="0" max="2" step="0.05" value="1">
-        </div>
-        <div class="field">
-          <label>Volume <span class="val" id="volVal">100%</span></label>
-          <input type="range" id="volSlider" min="0" max="1" step="0.01" value="1">
-        </div>
-        <button class="btn ghost" id="btnResetBasic" style="width:100%;">Reset to defaults</button>
-
-        <div class="section-title" style="margin-top:18px;">Natural Speech Engine</div>
-        <div class="field">
-          <label>Natural Mode</label>
-          <select id="naturalMode">
-            <option value="off">Off</option>
-            <option value="subtle">Subtle</option>
-            <option value="natural" selected>Natural</option>
-            <option value="expressive">Expressive</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Pause Intensity</label>
-          <select id="pauseIntensity">
-            <option value="off">Off</option>
-            <option value="low">Low</option>
-            <option value="natural" selected>Natural</option>
-            <option value="strong">Strong</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Number Interpretation</label>
-          <select id="numberMode">
-            <option value="automatic" selected>Automatic</option>
-            <option value="minimal">Minimal</option>
-            <option value="enhanced">Enhanced</option>
-          </select>
-        </div>
-        <div class="field">
-          <label><input type="checkbox" id="dialogueMode" style="margin-right:6px;">Character Voice Mode (dialogue)</label>
-          <div class="hint">When on, quoted dialogue alternates between your selected voice and a second voice, if available.</div>
-        </div>
-      </div>
-
-      <!-- PRESETS TAB -->
-      <div class="tab-panel" id="tab-presets">
-        <div class="section-title">Delivery Presets</div>
-        <div class="preset-grid" id="presetGrid"></div>
-        <button class="btn" id="btnSavePreset" style="width:100%;">+ Save current as preset</button>
-        <div class="hint">Presets set speed, pitch, pause intensity and natural mode together. Fine-tune afterward in the Engine tab.</div>
-      </div>
-
-      <!-- PRONUNCIATION TAB -->
-      <div class="tab-panel" id="tab-pron">
-        <div class="section-title">Pronunciation Dictionary</div>
-        <div class="pron-add">
-          <div class="row">
-            <input type="text" id="pronFrom" placeholder="Original, e.g. CR7">
-            <input type="text" id="pronTo" placeholder="Speak as, e.g. C R seven">
-          </div>
-          <button class="btn primary" id="btnAddPron">Add rule</button>
-        </div>
-        <input type="text" id="pronSearch" placeholder="Search rules…" style="width:100%; margin-bottom:8px;">
-        <div class="pron-list" id="pronList"></div>
-        <div class="hint">Rules apply only to speech output — your written text is never changed.</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- TRANSPORT -->
-  <footer class="transport">
-    <div class="transport-controls">
-      <button class="tbtn" id="btnRestart" title="Restart">⟲</button>
-      <button class="tbtn" id="btnPrev" title="Previous sentence">⏮</button>
-      <button class="tbtn play" id="btnPlay" title="Play">▶</button>
-      <button class="tbtn" id="btnNext" title="Next sentence">⏭</button>
-      <button class="tbtn" id="btnStop" title="Stop">■</button>
-    </div>
-
-    <div class="meter" id="meter" aria-hidden="true"></div>
-
-    <div class="transport-status">
-      Sentence <b id="curSentence">0</b> / <span id="totalSentences">0</span>
-      <span class="state" id="playState">idle</span>
-    </div>
-
-    <div class="mini-sliders">
-      <div class="mini-slider">
-        <label>Speed <b id="miniRate">1.00x</b></label>
-        <input type="range" id="rateSliderMini" min="0.5" max="2" step="0.05" value="1">
-      </div>
-      <div class="mini-slider">
-        <label>Pitch <b id="miniPitch">1.00</b></label>
-        <input type="range" id="pitchSliderMini" min="0" max="2" step="0.05" value="1">
-      </div>
-      <div class="mini-slider">
-        <label>Volume <b id="miniVol">100%</b></label>
-        <input type="range" id="volSliderMini" min="0" max="1" step="0.01" value="1">
-      </div>
-    </div>
-  </footer>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(function(){
-"use strict";
-
-/* ============================================================
-   STORAGE
-============================================================ */
-const Store = {
-  get(key, fallback){
-    try{ const v = localStorage.getItem(key); return v===null? fallback : JSON.parse(v); }
-    catch(e){ return fallback; }
-  },
-  set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
-};
-
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._timer);
-  t._timer = setTimeout(()=>t.classList.remove('show'), 2200);
+function cleanHTML(raw, opts){
+  let t = raw;
+  if(opts.removeNav) t = t.replace(/<div class="chapter-nav">.*?<\/div>/gs,'');
+  if(opts.removeFooter) t = t.replace(/<div class="footer-junk">.*?<\/div>/gs,'');
+  if(opts.removeHtml) t = t.replace(/<h2>(.*?)<\/h2>/g,'$1\n').replace(/<\/?p>/g,'\n').replace(/<[^>]+>/g,'');
+  if(opts.normalizeWhitespace) t = t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');
+  if(opts.normalizeQuotes) t = t.replace(/"/g,'"').replace(/"/g,'"');
+  if(opts.removeBlank) t = t.split('\n').filter(l=>l.trim()!=='' || true).join('\n');
+  return t.trim();
 }
 
-/* ============================================================
-   TEXT STATS
-============================================================ */
-function computeStats(text){
-  const chars = text.length;
-  const words = (text.match(/[\p{L}\p{N}]+/gu) || []).length;
-  const sentences = splitSentencesRaw(text).length;
-  const paras = text.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).length;
-  return {chars, words, sentences, paras};
-}
-
-/* Split raw text into paragraph -> sentence strings (keeps inline tags/commands) */
-function splitSentencesRaw(text){
-  const paras = text.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
-  let sentences = [];
-  paras.forEach((p, pi) => {
-    // Sentence boundary: . ! ? … (or combos) followed by space/end, but not inside common abbreviations/decimals.
-    const matches = p.match(/[^.!?…]+(?:[.!?…]+(?:["'”’)\]]*)|$)/gu) || [p];
-    matches.map(s=>s.trim()).filter(Boolean).forEach(s=>{
-      sentences.push({ text: s, paragraph: pi });
-    });
-  });
-  return sentences;
-}
-
-/* Strip control tags for clean display (editor text itself is never modified) */
-function cleanDisplay(raw){
-  return raw
-    .replace(/\[pause:\d+\]/gi, '')
-    .replace(/\[breath\]/gi, '')
-    .replace(/\[\/?(emphasis|strong|soft)\]/gi, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-}
-
-/* ============================================================
-   SPEECH TEXT NORMALIZATION (numbers / symbols / pronunciation)
-============================================================ */
-function applyPronunciation(text, rules){
-  let out = text;
-  const active = rules.filter(r=>r.enabled).sort((a,b)=>b.from.length - a.from.length);
-  active.forEach(r=>{
-    if(!r.from) return;
-    const esc = r.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    const re = new RegExp('(^|[^\\p{L}\\p{N}])(' + esc + ')(?=[^\\p{L}\\p{N}]|$)', 'giu');
-    out = out.replace(re, (m, pre) => pre + r.to);
-  });
-  return out;
-}
-
-function normalizeNumbersSymbols(text, mode){
-  if(mode === 'minimal'){
-    return text.replace(/(\d),(\d{3})/g, '$1$2');
-  }
-  let t = text;
-  // Currency
-  t = t.replace(/₹\s?(\d[\d,]*\.?\d*)/g, (m,n)=> `${n.replace(/,/g,'')} rupees`);
-  t = t.replace(/\$\s?(\d[\d,]*\.?\d*)/g, (m,n)=> `${n.replace(/,/g,'')} dollars`);
-  t = t.replace(/€\s?(\d[\d,]*\.?\d*)/g, (m,n)=> `${n.replace(/,/g,'')} euros`);
-  // Percent
-  t = t.replace(/(\d+\.?\d*)\s?%/g, '$1 percent');
-  // Thousands separators
-  t = t.replace(/(\d),(\d{3})/g, '$1$2');
-  // Symbols
-  t = t.replace(/\s&\s/g, ' and ');
-  t = t.replace(/(\w)@(\w)/g, '$1 at $2');
-  t = t.replace(/(\d)\s?\+\s?(\d)/g, '$1 plus $2');
-  t = t.replace(/(\d)\s?=\s?(\d)/g, '$1 equals $2');
-  if(mode === 'enhanced'){
-    t = t.replace(/#(\d+)/g, 'number $1');
-    t = t.replace(/(\d)\/(\d)/g, '$1 out of $2');
-  }
-  return t;
-}
-
-/* ============================================================
-   SENTENCE -> SPEECH CHUNK PARSER
-   Produces ordered chunks: {type:'text', content, mod:{rate,pitch,vol}} | {type:'pause', ms}
-============================================================ */
-function parseSentenceToChunks(raw, opts){
+function chunkText(text, size){
+  // boundary-safe: chapter > scene break > paragraph > sentence > word
+  const paras = text.split(/\n\n+/).filter(p=>p.trim());
   const chunks = [];
-  let i = 0;
-  const tokenRe = /\[pause:(\d+)\]|\[breath\]|\[(emphasis|strong|soft)\]|\[\/(emphasis|strong|soft)\]/gi;
-  let lastIndex = 0;
-  let activeStyle = null;
-  let m;
-  const pushText = (str) => {
-    if(!str) return;
-    const clean = str.trim();
-    if(!clean) return;
-    let mod = {rate:1, pitch:1, vol:1};
-    if(activeStyle === 'emphasis'){ mod = {rate:0.94, pitch:1.06, vol:1}; }
-    else if(activeStyle === 'strong'){ mod = {rate:0.88, pitch:1.12, vol:1}; }
-    else if(activeStyle === 'soft'){ mod = {rate:1.02, pitch:0.94, vol:0.75}; }
-    chunks.push({type:'text', content: clean, mod});
-  };
-  while((m = tokenRe.exec(raw))){
-    pushText(raw.slice(lastIndex, m.index));
-    lastIndex = tokenRe.lastIndex;
-    if(m[1] !== undefined){ chunks.push({type:'pause', ms: Math.min(parseInt(m[1],10)||0, 4000)}); }
-    else if(m[0].toLowerCase() === '[breath]'){ chunks.push({type:'pause', ms: 260}); }
-    else if(m[2]){ activeStyle = m[2].toLowerCase(); }
-    else if(m[3]){ activeStyle = null; }
-  }
-  pushText(raw.slice(lastIndex));
-  return chunks;
-}
-
-/* Punctuation-based pause after a sentence, scaled by intensity */
-const PAUSE_BASE = { comma:120, semicolon:220, colon:220, period:380, question:420, exclaim:400, ellipsis:600, paragraph:700, none:200 };
-const PAUSE_SCALE = { off:0, low:0.55, natural:1, strong:1.6 };
-
-function endPunctuationType(sentenceText){
-  const t = sentenceText.trim();
-  if(/…$|\.\.\.$/.test(t)) return 'ellipsis';
-  if(/\?["'”’)\]]*$/.test(t)) return 'question';
-  if(/!["'”’)\]]*$/.test(t)) return 'exclaim';
-  if(/;\s*$/.test(t)) return 'semicolon';
-  if(/:\s*$/.test(t)) return 'colon';
-  if(/,\s*$/.test(t)) return 'comma';
-  if(/\.["'”’)\]]*$/.test(t)) return 'period';
-  return 'none';
-}
-
-/* ============================================================
-   DETERMINISTIC PSEUDO-RANDOM (seeded by sentence index)
-============================================================ */
-function seededRand(seed){
-  let x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
-
-/* ============================================================
-   RHYTHM ENGINE — per-sentence rate/pitch modifiers
-============================================================ */
-function rhythmForSentence(sentence, index, naturalMode){
-  const text = sentence.text;
-  const words = (text.match(/[\p{L}\p{N}]+/gu) || []).length;
-  const isQuestion = /\?["'”’)\]]*$/.test(text.trim());
-  const isExclaim = /!["'”’)\]]*$/.test(text.trim());
-  const isDialogue = /^["“].*["”]$/.test(text.trim()) || /["“][^"”]+["”]/.test(text);
-
-  let rate = 1, pitch = 1;
-
-  if(words <= 6) rate += 0.05;
-  else if(words >= 22) rate -= 0.06;
-
-  if(isQuestion) pitch += 0.05;
-  if(isExclaim){ rate += 0.03; pitch += 0.04; }
-  if(isDialogue) rate += 0.02;
-
-  const intensityMap = { off:0, subtle:0.35, natural:1, expressive:1.7 };
-  const k = intensityMap[naturalMode] ?? 1;
-  if(k > 0){
-    const r1 = seededRand(index * 3.13 + 1) - 0.5; // -0.5..0.5
-    const r2 = seededRand(index * 7.77 + 2) - 0.5;
-    rate += r1 * 0.06 * k;
-    pitch += r2 * 0.05 * k;
-  }
-
-  rate = Math.min(1.25, Math.max(0.8, rate));
-  pitch = Math.min(1.3, Math.max(0.75, pitch));
-  return {rate, pitch, isQuestion, isExclaim, isDialogue};
-}
-
-/* ============================================================
-   VOICE MANAGER
-============================================================ */
-const VoiceManager = {
-  voices: [],
-  favorites: new Set(Store.get('vf_favorites', [])),
-  recent: Store.get('vf_recent', []),
-  selectedURI: Store.get('vf_selected_voice', null),
-  secondaryURI: Store.get('vf_secondary_voice', null),
-
-  init(cb){
-    const load = () => {
-      this.voices = speechSynthesis.getVoices() || [];
-      cb(this.voices);
-    };
-    load();
-    if('onvoiceschanged' in speechSynthesis){
-      speechSynthesis.onvoiceschanged = load;
-    }
-    setTimeout(load, 300);
-  },
-  toggleFavorite(uri){
-    if(this.favorites.has(uri)) this.favorites.delete(uri);
-    else this.favorites.add(uri);
-    Store.set('vf_favorites', [...this.favorites]);
-  },
-  markRecent(uri){
-    this.recent = [uri, ...this.recent.filter(u=>u!==uri)].slice(0,6);
-    Store.set('vf_recent', this.recent);
-  },
-  select(uri){
-    this.selectedURI = uri;
-    Store.set('vf_selected_voice', uri);
-    this.markRecent(uri);
-  },
-  getSelected(){
-    return this.voices.find(v=>v.voiceURI === this.selectedURI) || this.voices[0] || null;
-  },
-  getSecondary(){
-    return this.voices.find(v=>v.voiceURI === this.secondaryURI) ||
-           this.voices.find(v=>v.voiceURI !== this.selectedURI) || null;
-  }
-};
-
-/* ============================================================
-   NATURAL SPEECH ENGINE
-============================================================ */
-const Engine = {
-  sentences: [],
-  currentIndex: -1,
-  playing: false,
-  paused: false,
-  queue: [],
-  queuePos: 0,
-  timer: null,
-  onSentenceChange: null,
-  onStateChange: null,
-
-  loadText(text){
-    this.stop();
-    const raw = splitSentencesRaw(text);
-    this.sentences = raw.map((s,i)=>({...s, index:i}));
-    this.currentIndex = -1;
-    return this.sentences;
-  },
-
-  buildUtteranceQueueForSentence(sentence, settings){
-    const chunks = parseSentenceToChunks(sentence.text, settings);
-    const rhythm = rhythmForSentence(sentence, sentence.index, settings.naturalMode);
-    const pauseType = endPunctuationType(sentence.text);
-    const scale = PAUSE_SCALE[settings.pauseIntensity] ?? 1;
-    const endPause = Math.round((PAUSE_BASE[pauseType] ?? 200) * scale);
-    const paraPause = sentence.isNewParagraph ? Math.round(PAUSE_BASE.paragraph * scale) : 0;
-
-    const items = [];
-    chunks.forEach(chunk=>{
-      if(chunk.type === 'pause'){
-        items.push({kind:'pause', ms: chunk.ms});
-      } else {
-        let text = chunk.content;
-        text = applyPronunciation(text, settings.pronunciation);
-        text = normalizeNumbersSymbols(text, settings.numberMode);
-        const rate = clampRate(settings.rate * rhythm.rate * chunk.mod.rate);
-        const pitch = clampPitch(settings.pitch * rhythm.pitch * chunk.mod.pitch);
-        const vol = Math.min(1, Math.max(0, settings.volume * chunk.mod.vol));
-        items.push({kind:'speak', text, rate, pitch, vol, isDialogueAlt:false});
+  let cur = '';
+  const pushCur = ()=>{ if(cur.trim()) chunks.push(cur.trim()); cur=''; };
+  for(const para of paras){
+    if((cur+'\n\n'+para).length <= size){
+      cur = cur? cur+'\n\n'+para : para;
+    } else if(para.length <= size){
+      pushCur(); cur = para;
+    } else {
+      // split by sentence
+      pushCur();
+      const sentences = para.match(/[^.!?]+[.!?]+(\s|$)/g) || [para];
+      let s='';
+      for(const sent of sentences){
+        if((s+sent).length <= size){ s+=sent; }
+        else { if(s.trim()) chunks.push(s.trim()); s=sent; }
       }
+      if(s.trim()) cur = s;
+    }
+  }
+  pushCur();
+  return chunks.map((c,i)=>({id:'chunk-'+String(i+1).padStart(3,'0'), text:c, chars:c.length, words:c.split(/\s+/).filter(Boolean).length, status:'Ready'}));
+}
+
+function estimateDuration(words){
+  const mins = words/150;
+  const h = Math.floor(mins/60), m = Math.round(mins%60);
+  return h>0? `${h}h ${m}m` : `${m}m`;
+}
+
+// ---------- App ----------
+function App(){
+  const [page,setPage] = useState('dashboard');
+  const [toast,setToast] = useState(null);
+  const showToast = (msg)=>{ setToast(msg); setTimeout(()=>setToast(null), 2600); };
+
+  const [rightsConfirmed,setRightsConfirmed] = useState(false);
+  const [rightsType,setRightsType] = useState('');
+  const [url,setUrl] = useState('');
+  const [analyzed,setAnalyzed] = useState(false);
+  const [analyzing,setAnalyzing] = useState(false);
+
+  const [chapters,setChapters] = useState(DEMO_CHAPTERS.map(c=>({...c})));
+  const [selected,setSelected] = useState(new Set([1,2,3,4,5]));
+  const [importing,setImporting] = useState(false);
+  const [importProgress,setImportProgress] = useState(0);
+
+  const [cleanOpts,setCleanOpts] = useState({
+    removeHtml:true, removeNav:true, removeFooter:true, normalizeWhitespace:true,
+    normalizeQuotes:true, removeBlank:true
+  });
+  const [separatorStyle,setSeparatorStyle] = useState('A');
+  const [keepTitles,setKeepTitles] = useState(true);
+  const [manuscript,setManuscript] = useState('');
+
+  const [chunkSize,setChunkSize] = useState(1000);
+  const [chunks,setChunks] = useState([]);
+
+  const [ttsQueue,setTtsQueue] = useState([]);
+  const [generating,setGenerating] = useState(false);
+
+  const importedChapters = chapters.filter(c=>selected.has(c.id));
+
+  function analyzeUrl(){
+    if(!rightsConfirmed) return;
+    setAnalyzing(true);
+    setTimeout(()=>{ setAnalyzing(false); setAnalyzed(true); showToast('Source detected'); }, 900);
+  }
+
+  function importChapters(){
+    setImporting(true);
+    setImportProgress(0);
+    let n=0;
+    const total = importedChapters.length;
+    const iv = setInterval(()=>{
+      n++;
+      setImportProgress(Math.round((n/total)*100));
+      setChapters(prev=>prev.map((c,i)=> selected.has(c.id) && i===n-1 ? {...c,status:'imported'} : c));
+      if(n>=total){
+        clearInterval(iv);
+        setImporting(false);
+        showToast('Chapters imported');
+        setPage('manuscript');
+      }
+    }, 500);
+  }
+
+  function buildManuscript(){
+    const seps = {
+      A: n=>`========================\nCHAPTER ${n}`,
+      B: (n,t)=>`Chapter ${n} — ${t}`,
+      C: n=>`──────── CHAPTER ${n} ────────`
+    };
+    let out = [];
+    importedChapters.forEach(ch=>{
+      const cleaned = cleanHTML(ch.raw, cleanOpts);
+      const body = cleaned.replace(new RegExp(`Chapter ${ch.number}: ${ch.title}\\n?`),'').trim();
+      const header = keepTitles ? (separatorStyle==='B' ? seps.B(ch.number,ch.title) : seps[separatorStyle](ch.number)) : '';
+      out.push(header ? header+'\n\n'+body : body);
     });
-    items.push({kind:'pause', ms: endPause + paraPause});
-    return items;
-  },
-
-  play(sentences, settings){
-    if(this.paused){ this.resume(); return; }
-    this.sentences = sentences;
-    if(this.currentIndex < 0) this.currentIndex = 0;
-    this.playing = true; this.paused = false;
-    this._stateChanged('speaking');
-    this._playFrom(this.currentIndex, settings);
-  },
-
-  _playFrom(index, settings){
-    if(index >= this.sentences.length){
-      this.playing = false;
-      this._stateChanged('idle');
-      this.currentIndex = -1;
-      this.onSentenceChange && this.onSentenceChange(-1);
-      return;
-    }
-    this.currentIndex = index;
-    this.onSentenceChange && this.onSentenceChange(index);
-    const sentence = this.sentences[index];
-    const items = this.buildUtteranceQueueForSentence(sentence, settings);
-    this._runItems(items, 0, settings);
-  },
-
-  _runItems(items, pos, settings){
-    if(!this.playing) return;
-    if(pos >= items.length){
-      this._playFrom(this.currentIndex + 1, settings);
-      return;
-    }
-    const item = items[pos];
-    if(item.kind === 'pause'){
-      this.timer = setTimeout(()=> this._runItems(items, pos+1, settings), item.ms);
-      return;
-    }
-    const utter = new SpeechSynthesisUtterance(item.text);
-    const voice = settings.getVoiceForChunk ? settings.getVoiceForChunk(item) : settings.voice;
-    if(voice) utter.voice = voice;
-    utter.rate = item.rate;
-    utter.pitch = item.pitch;
-    utter.volume = item.vol;
-    utter.lang = settings.lang || (voice ? voice.lang : undefined);
-    utter.onend = () => { if(this.playing) this._runItems(items, pos+1, settings); };
-    utter.onerror = () => { if(this.playing) this._runItems(items, pos+1, settings); };
-    speechSynthesis.speak(utter);
-  },
-
-  pause(){
-    if(!this.playing) return;
-    this.paused = true; this.playing = false;
-    clearTimeout(this.timer);
-    speechSynthesis.pause();
-    this._stateChanged('paused');
-  },
-  resume(){
-    this.paused = false; this.playing = true;
-    speechSynthesis.resume();
-    this._stateChanged('speaking');
-  },
-  stop(){
-    this.playing = false; this.paused = false;
-    clearTimeout(this.timer);
-    speechSynthesis.cancel();
-    this._stateChanged('idle');
-  },
-  restart(settings){
-    this.stop();
-    this.currentIndex = 0;
-    this.playing = true;
-    this._stateChanged('speaking');
-    this._playFrom(0, settings);
-  },
-  next(settings){
-    speechSynthesis.cancel();
-    clearTimeout(this.timer);
-    const wasPlaying = this.playing;
-    this.playing = true;
-    this._playFrom(Math.min(this.currentIndex + 1, this.sentences.length - 1), settings);
-    if(!wasPlaying){ this.playing = false; this.pause(); }
-  },
-  prev(settings){
-    speechSynthesis.cancel();
-    clearTimeout(this.timer);
-    const wasPlaying = this.playing;
-    this.playing = true;
-    this._playFrom(Math.max(this.currentIndex - 1, 0), settings);
-    if(!wasPlaying){ this.playing = false; this.pause(); }
-  },
-  jumpTo(index, settings){
-    speechSynthesis.cancel();
-    clearTimeout(this.timer);
-    this.playing = true; this.paused = false;
-    this._stateChanged('speaking');
-    this._playFrom(index, settings);
-  },
-  _stateChanged(state){ this.onStateChange && this.onStateChange(state); }
-};
-
-function clampRate(r){ return Math.min(2, Math.max(0.5, r)); }
-function clampPitch(p){ return Math.min(2, Math.max(0, p)); }
-
-/* ============================================================
-   UI STATE
-============================================================ */
-const editor = document.getElementById('editor');
-const editorWrap = document.getElementById('editorWrap');
-let undoStack = [];
-let redoStack = [];
-let undoTimer = null;
-
-const settings = {
-  rate: Store.get('vf_rate', 1),
-  pitch: Store.get('vf_pitch', 1),
-  volume: Store.get('vf_volume', 1),
-  naturalMode: Store.get('vf_naturalMode', 'natural'),
-  pauseIntensity: Store.get('vf_pauseIntensity', 'natural'),
-  numberMode: Store.get('vf_numberMode', 'automatic'),
-  dialogueMode: Store.get('vf_dialogueMode', false),
-  pronunciation: Store.get('vf_pronunciation', [
-    {id:'p1', from:'AI', to:'A I', enabled:true},
-    {id:'p2', from:'NASA', to:'N A S A', enabled:true},
-    {id:'p3', from:'OpenAI', to:'Open A I', enabled:true}
-  ]),
-  lang: undefined,
-  get voice(){ return VoiceManager.getSelected(); },
-  getVoiceForChunk(item){
-    return VoiceManager.getSelected();
+    const text = out.join('\n\n');
+    setManuscript(text);
+    showToast('Manuscript combined');
   }
-};
 
-const PRESETS_BUILTIN = [
-  {name:'Natural Narrator', rate:1.0, pitch:1.0, pauseIntensity:'natural', naturalMode:'natural'},
-  {name:'Audiobook', rate:0.95, pitch:0.98, pauseIntensity:'natural', naturalMode:'subtle'},
-  {name:'Storytelling', rate:0.92, pitch:1.03, pauseIntensity:'strong', naturalMode:'expressive'},
-  {name:'YouTube Narration', rate:1.08, pitch:1.02, pauseIntensity:'low', naturalMode:'natural'},
-  {name:'Documentary', rate:0.9, pitch:0.95, pauseIntensity:'strong', naturalMode:'subtle'},
-  {name:'News', rate:1.05, pitch:1.0, pauseIntensity:'low', naturalMode:'off'},
-  {name:'Educational', rate:0.95, pitch:1.0, pauseIntensity:'natural', naturalMode:'subtle'},
-  {name:'Calm', rate:0.85, pitch:0.92, pauseIntensity:'strong', naturalMode:'subtle'},
-  {name:'Dramatic', rate:0.88, pitch:1.05, pauseIntensity:'strong', naturalMode:'expressive'},
-  {name:'Energetic', rate:1.18, pitch:1.1, pauseIntensity:'low', naturalMode:'expressive'},
-  {name:'Anime/Character', rate:1.1, pitch:1.25, pauseIntensity:'natural', naturalMode:'expressive'},
-  {name:'Podcast', rate:1.0, pitch:0.98, pauseIntensity:'natural', naturalMode:'natural'},
-  {name:'Shorts/Reels', rate:1.22, pitch:1.08, pauseIntensity:'off', naturalMode:'natural'},
-  {name:'Motivational', rate:1.05, pitch:1.06, pauseIntensity:'natural', naturalMode:'expressive'}
-];
-let customPresets = Store.get('vf_custom_presets', []);
-let activePresetName = Store.get('vf_active_preset', null);
+  const wordCount = manuscript.split(/\s+/).filter(Boolean).length;
+  const charCount = manuscript.length;
 
-/* ---------- Editor: stats, undo/redo, autosave ---------- */
-function updateStats(){
-  const s = computeStats(editor.value);
-  document.getElementById('statChars').textContent = s.chars;
-  document.getElementById('statWords').textContent = s.words;
-  document.getElementById('statSentences').textContent = s.sentences;
-  document.getElementById('statParas').textContent = s.paras;
-}
-
-function pushUndo(){
-  undoStack.push(editor.value);
-  if(undoStack.length > 100) undoStack.shift();
-  redoStack = [];
-}
-
-function scheduleAutosave(){
-  const ind = document.getElementById('autosaveIndicator');
-  ind.textContent = 'Saving…';
-  clearTimeout(scheduleAutosave._t);
-  scheduleAutosave._t = setTimeout(()=>{
-    saveProject(false);
-    ind.textContent = 'All changes saved';
-  }, 700);
-}
-
-let refreshTimer = null;
-editor.addEventListener('input', ()=>{
-  updateStats();
-  scheduleAutosave();
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(pushUndo, 500);
-  clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(refreshTimeline, 250);
-});
-
-document.getElementById('btnUndo').addEventListener('click', doUndo);
-document.getElementById('btnRedo').addEventListener('click', doRedo);
-function doUndo(){
-  if(undoStack.length < 2) { if(undoStack.length===1){redoStack.push(undoStack.pop()); editor.value=''; } return; }
-  redoStack.push(undoStack.pop());
-  editor.value = undoStack[undoStack.length-1] ?? '';
-  updateStats(); refreshTimeline(); scheduleAutosave();
-}
-function doRedo(){
-  if(!redoStack.length) return;
-  const v = redoStack.pop();
-  undoStack.push(v);
-  editor.value = v;
-  updateStats(); refreshTimeline(); scheduleAutosave();
-}
-editor.addEventListener('keydown', (e)=>{
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); doUndo(); }
-  if((e.ctrlKey||e.metaKey) && (e.key.toLowerCase()==='y' || (e.key.toLowerCase()==='z' && e.shiftKey))){ e.preventDefault(); doRedo(); }
-});
-
-document.getElementById('btnClear').addEventListener('click', ()=>{
-  if(!editor.value.trim() || confirm('Clear all text in the editor?')){
-    pushUndo(); editor.value=''; updateStats(); refreshTimeline(); scheduleAutosave();
+  function runChunking(){
+    setChunks(chunkText(manuscript, chunkSize));
+    showToast('Manuscript chunked');
   }
-});
-document.getElementById('btnPaste').addEventListener('click', async ()=>{
-  try{
-    const t = await navigator.clipboard.readText();
-    pushUndo();
-    editor.value += (editor.value && !editor.value.endsWith('\n') ? '\n\n' : '') + t;
-    updateStats(); refreshTimeline(); scheduleAutosave();
-  }catch(e){ toast('Clipboard access denied by browser.'); }
-});
-document.getElementById('btnSelectAll').addEventListener('click', ()=>{ editor.focus(); editor.select(); });
 
-/* Import .txt */
-document.getElementById('btnImport').addEventListener('click', ()=>document.getElementById('fileInput').click());
-document.getElementById('fileInput').addEventListener('change', (e)=>{
-  const file = e.target.files[0];
-  if(!file) return;
-  readTextFile(file);
-  e.target.value = '';
-});
-function readTextFile(file){
-  if(!file.name.toLowerCase().endsWith('.txt')){ toast('Only .txt files are supported.'); return; }
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    pushUndo();
-    editor.value += (editor.value ? '\n\n' : '') + reader.result;
-    updateStats(); refreshTimeline(); scheduleAutosave();
-    toast('Imported ' + file.name);
+  function buildTtsQueue(){
+    setTtsQueue(chunks.map(c=>({...c, ttsStatus:'Waiting', duration: (c.words/150*60).toFixed(0)+'s'})));
+  }
+
+  function generateAll(){
+    setGenerating(true);
+    let i=0;
+    const iv = setInterval(()=>{
+      setTtsQueue(prev=>{
+        const next=[...prev];
+        if(i<next.length) next[i] = {...next[i], ttsStatus:'Completed'};
+        return next;
+      });
+      i++;
+      if(i>=ttsQueue.length){ clearInterval(iv); setGenerating(false); showToast('Mock TTS generation complete'); }
+    }, 350);
+  }
+
+  function download(filename, content, type='text/plain'){
+    const blob = new Blob([content],{type});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  const navItems = [
+    ['dashboard','Dashboard','⌂'],
+    ['import','Import Novel','⤓'],
+    ['chapters','Chapter Manager','☰'],
+    ['manuscript','Manuscript','✎'],
+    ['audio','Audio Prep','♪'],
+    ['export','Export','⇪'],
+  ];
+
+  return (
+    <div className="app">
+      <div className="sidebar">
+        <div className="brand"><div className="mark"></div><b>NovelForge</b></div>
+        <div className="nav">
+          {navItems.map(([id,label])=>(
+            <a key={id} className={page===id?'active':''} onClick={()=>setPage(id)}>
+              <span className="dot"></span>{label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <h2 style={{fontSize:'19px'}}>{navItems.find(n=>n[0]===page)?.[1] || 'NovelForge'}</h2>
+          <span className="demo-badge">Demo Mode — no external services used</span>
+        </div>
+
+        {page==='dashboard' && (
+          <Dashboard setPage={setPage} chapters={chapters} manuscript={manuscript}/>
+        )}
+
+        {page==='import' && (
+          <ImportPage
+            url={url} setUrl={setUrl}
+            rightsConfirmed={rightsConfirmed} setRightsConfirmed={setRightsConfirmed}
+            analyzing={analyzing} analyzed={analyzed} analyzeUrl={analyzeUrl}
+            rightsType={rightsType} setRightsType={setRightsType}
+            goNext={()=>setPage('chapters')}
+          />
+        )}
+
+        {page==='chapters' && (
+          <ChapterManager
+            chapters={chapters} selected={selected} setSelected={setSelected}
+            importing={importing} importProgress={importProgress} importChapters={importChapters}
+          />
+        )}
+
+        {page==='manuscript' && (
+          <ManuscriptPage
+            importedChapters={importedChapters}
+            cleanOpts={cleanOpts} setCleanOpts={setCleanOpts}
+            separatorStyle={separatorStyle} setSeparatorStyle={setSeparatorStyle}
+            keepTitles={keepTitles} setKeepTitles={setKeepTitles}
+            buildManuscript={buildManuscript}
+            manuscript={manuscript} setManuscript={setManuscript}
+            wordCount={wordCount} charCount={charCount}
+          />
+        )}
+
+        {page==='audio' && (
+          <AudioPrep
+            manuscript={manuscript}
+            chunkSize={chunkSize} setChunkSize={setChunkSize}
+            chunks={chunks} runChunking={runChunking}
+            ttsQueue={ttsQueue} buildTtsQueue={buildTtsQueue}
+            generating={generating} generateAll={generateAll}
+          />
+        )}
+
+        {page==='export' && (
+          <ExportPage manuscript={manuscript} chunks={chunks} ttsQueue={ttsQueue} download={download}/>
+        )}
+      </div>
+
+      <div className="mobilenav">
+        {navItems.map(([id,label,ic])=>(
+          <a key={id} className={page===id?'active':''} onClick={()=>setPage(id)}>
+            <span className="ic">{ic}</span>{label.split(' ')[0]}
+          </a>
+        ))}
+      </div>
+
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+function Dashboard({setPage, chapters, manuscript}){
+  const wc = manuscript.split(/\s+/).filter(Boolean).length;
+  return (
+    <div>
+      <div className="grid3">
+        <div className="card qa" onClick={()=>setPage('import')}>
+          <div className="icon">⤓</div><h3>Import Novel</h3><p>Paste a URL and start.</p>
+        </div>
+        <div className="card qa">
+          <div className="icon">⇧</div><h3>Upload Manuscript</h3><p>Upload TXT, DOCX, EPUB or supported text file.</p>
+        </div>
+        <div className="card qa">
+          <div className="icon">＋</div><h3>Create Project</h3><p>Start a blank project.</p>
+        </div>
+      </div>
+      <div className="section-title">Recent Projects</div>
+      <div className="card">
+        <div className="proj-row">
+          <div>
+            <b>Level System vs Cultivation Methods</b>
+            <div className="proj-meta">Demo Author · Chapters 1–5 · {manuscript? wc : 1055} words</div>
+          </div>
+          <div style={{textAlign:'right'}}>
+            <span className="status-pill">{manuscript ? 'Manuscript Ready' : 'Draft'}</span>
+            <div style={{marginTop:8}}>
+              <button className="btn small" onClick={()=>setPage('manuscript')}>Continue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ImportPage({url,setUrl,rightsConfirmed,setRightsConfirmed,analyzing,analyzed,analyzeUrl,rightsType,setRightsType,goNext}){
+  return (
+    <div className="card">
+      <label className="field">Paste authorized novel/chapter URL</label>
+      <input type="text" placeholder="https://example.com/novel/chapter-1" value={url} onChange={e=>setUrl(e.target.value)}/>
+
+      <div className="notice">Only import content you own or have permission to reproduce, adapt, narrate, or distribute. This tool will never bypass CAPTCHAs, logins, paywalls, or anti-bot protections.</div>
+
+      <label className="checkbox-row">
+        <input type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/>
+        I confirm that I have the necessary rights or permission to process this content.
+      </label>
+
+      <button className="btn" disabled={!rightsConfirmed} onClick={analyzeUrl}>
+        {analyzing ? 'Analyzing source...' : 'Analyze URL'}
+      </button>
+
+      {analyzed && (
+        <div style={{marginTop:22}}>
+          <div className="section-title">Source detected</div>
+          <div className="kv"><b>Novel</b><span>Level System vs Cultivation Methods</span></div>
+          <div className="kv"><b>Author</b><span>Demo Author</span></div>
+          <div className="kv"><b>Source</b><span>Demo Adapter (manual/sample content)</span></div>
+          <div className="kv"><b>Current chapter</b><span>Chapter 1</span></div>
+          <div className="kv"><b>Discovered chapters</b><span>5</span></div>
+
+          <div className="section-title">Content rights</div>
+          <div>
+            {['Public Domain','Creative Commons','Author Permission','My Own Content','Other Authorized Source'].map(r=>(
+              <span key={r} className={'chip '+(rightsType===r?'active':'')} onClick={()=>setRightsType(r)}>{r}</span>
+            ))}
+          </div>
+
+          <div style={{marginTop:18,display:'flex',gap:10}}>
+            <button className="btn" disabled={!rightsType} onClick={goNext}>Import Chapters</button>
+            <button className="btn ghost">Manual Text Import</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChapterManager({chapters,selected,setSelected,importing,importProgress,importChapters}){
+  const toggle = (id)=>{
+    const next = new Set(selected);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setSelected(next);
   };
-  reader.readAsText(file);
+  return (
+    <div className="card">
+      <div style={{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap'}}>
+        <button className="btn ghost small" onClick={()=>setSelected(new Set(chapters.map(c=>c.id)))}>Select all</button>
+        <button className="btn ghost small" onClick={()=>setSelected(new Set())}>Clear selection</button>
+      </div>
+      {chapters.map(c=>(
+        <div className="chapter-item" key={c.id}>
+          <input type="checkbox" checked={selected.has(c.id)} onChange={()=>toggle(c.id)}/>
+          <span className="title">Chapter {c.number} — {c.title}</span>
+          <span className="wc">{c.wordCount} words</span>
+          <span className={'tag '+c.status}>{c.status}</span>
+        </div>
+      ))}
+
+      {importing && (
+        <div style={{marginTop:14}}>
+          <p style={{fontSize:13,color:'var(--ink-dim)'}}>Importing chapter {Math.ceil(importProgress/100*selected.size)} of {selected.size}</p>
+          <div className="progressbar"><div className="fill" style={{width:importProgress+'%'}}></div></div>
+        </div>
+      )}
+
+      <div style={{marginTop:16}}>
+        <button className="btn" disabled={selected.size===0 || importing} onClick={importChapters}>
+          {importing? 'Importing...' : `Import ${selected.size} chapter${selected.size===1?'':'s'}`}
+        </button>
+      </div>
+    </div>
+  );
 }
-['dragenter','dragover'].forEach(ev=>editorWrap.addEventListener(ev, (e)=>{ e.preventDefault(); editorWrap.classList.add('dragging'); }));
-['dragleave','drop'].forEach(ev=>editorWrap.addEventListener(ev, (e)=>{ e.preventDefault(); editorWrap.classList.remove('dragging'); }));
-editorWrap.addEventListener('drop', (e)=>{
-  const file = e.dataTransfer.files[0];
-  if(file) readTextFile(file);
-});
 
-/* Export */
-document.getElementById('btnExport').addEventListener('click', ()=>{
-  const data = getProjectData();
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = (data.name || 'voiceflow-project').replace(/[^\w\- ]/g,'') + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  toast('Project exported');
-});
+function ManuscriptPage({importedChapters,cleanOpts,setCleanOpts,separatorStyle,setSeparatorStyle,keepTitles,setKeepTitles,buildManuscript,manuscript,setManuscript,wordCount,charCount}){
+  const toggle = (k)=> setCleanOpts(prev=>({...prev,[k]:!prev[k]}));
+  const sample = importedChapters[0];
+  const before = sample ? sample.raw : '';
+  const after = sample ? cleanHTML(sample.raw, cleanOpts) : '';
 
-/* New / Save */
-document.getElementById('btnNew').addEventListener('click', ()=>{
-  if(editor.value.trim() && !confirm('Start a new project? Unsaved changes in the editor will be replaced.')) return;
-  pushUndo();
-  editor.value = '';
-  document.getElementById('projectName').value = 'Untitled Project';
-  updateStats(); refreshTimeline(); saveProject(true);
-});
-document.getElementById('btnSave').addEventListener('click', ()=>saveProject(true));
+  if(importedChapters.length===0){
+    return <div className="card empty"><div className="big">📄</div>No chapters imported yet. Go to Chapter Manager first.</div>;
+  }
 
-function getProjectData(){
-  return {
-    name: document.getElementById('projectName').value,
-    text: editor.value,
-    settings: {
-      rate: settings.rate, pitch: settings.pitch, volume: settings.volume,
-      naturalMode: settings.naturalMode, pauseIntensity: settings.pauseIntensity,
-      numberMode: settings.numberMode, dialogueMode: settings.dialogueMode
-    },
-    voice: VoiceManager.selectedURI,
-    savedAt: new Date().toISOString()
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Cleaning options</div>
+        {[
+          ['removeHtml','Remove HTML'],['removeNav','Remove navigation text'],
+          ['removeFooter','Remove repeated headers/footers'],['normalizeWhitespace','Normalize whitespace'],
+          ['normalizeQuotes','Normalize quotation marks'],['removeBlank','Remove excessive blank lines'],
+        ].map(([k,label])=>(
+          <div className="toggle-row" key={k}>
+            <span>{label}</span>
+            <div className={'switch '+(cleanOpts[k]?'on':'')} onClick={()=>toggle(k)}></div>
+          </div>
+        ))}
+        <div className="section-title">Preview (Chapter {sample.number})</div>
+        <div className="diff-box">
+          <div className="col"><b style={{color:'var(--ink-faint)'}}>ORIGINAL</b>{'\n'+before}</div>
+          <div className="col"><b style={{color:'var(--ink-faint)'}}>CLEANED</b>{'\n'+after}</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Manuscript builder</div>
+        <div style={{marginBottom:10}}>
+          {['A','B','C'].map(s=>(
+            <span key={s} className={'chip '+(separatorStyle===s?'active':'')} onClick={()=>setSeparatorStyle(s)}>
+              Style {s}
+            </span>
+          ))}
+        </div>
+        <label className="checkbox-row">
+          <input type="checkbox" checked={keepTitles} onChange={e=>setKeepTitles(e.target.checked)}/> Keep chapter titles
+        </label>
+        <button className="btn" onClick={buildManuscript}>Combine {importedChapters.length} Chapters</button>
+      </div>
+
+      {manuscript && (
+        <div className="card">
+          <div className="section-title">Manuscript editor</div>
+          <textarea rows={12} value={manuscript} onChange={e=>setManuscript(e.target.value)}/>
+          <div style={{display:'flex',gap:18,marginTop:10,fontSize:12.5,color:'var(--ink-dim)'}}>
+            <span>Words: {wordCount}</span>
+            <span>Characters: {charCount}</span>
+            <span>Est. narration: {estimateDuration(wordCount)}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AudioPrep({manuscript,chunkSize,setChunkSize,chunks,runChunking,ttsQueue,buildTtsQueue,generating,generateAll}){
+  if(!manuscript) return <div className="card empty"><div className="big">🎙️</div>Build a manuscript first, then come back here to chunk and prep for narration.</div>;
+  const sizes = [500,1000,2000,3000,5000];
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Chunking engine</div>
+        <div style={{marginBottom:10}}>
+          {sizes.map(s=>(
+            <span key={s} className={'chip '+(chunkSize===s?'active':'')} onClick={()=>setChunkSize(s)}>{s} chars</span>
+          ))}
+        </div>
+        <p style={{fontSize:12.5,color:'var(--ink-dim)',marginBottom:10}}>
+          Splits prefer chapter → scene break → paragraph → sentence → word boundaries. Sentences and quotations are never broken mid-way.
+        </p>
+        <button className="btn" onClick={runChunking}>Split Manuscript</button>
+
+        {chunks.length>0 && (
+          <div className="chunklist" style={{marginTop:14}}>
+            {chunks.map(c=>(
+              <div className="chunk-row" key={c.id}>
+                <span>{c.id}</span>
+                <span style={{color:'var(--ink-faint)'}}>{c.words} words · {c.chars} chars</span>
+                <span className="tag imported">{c.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {chunks.length>0 && (
+        <div className="card">
+          <div className="section-title">TTS queue (mock provider)</div>
+          {ttsQueue.length===0 ? (
+            <button className="btn ghost" onClick={buildTtsQueue}>Load chunks into audio queue</button>
+          ) : (
+            <>
+              <div className="chunklist">
+                {ttsQueue.map((c,i)=>(
+                  <div className="chunk-row" key={c.id}>
+                    <span>{c.id}</span>
+                    <span style={{color:'var(--ink-faint)'}}>~{c.duration}</span>
+                    <span className={'tag '+(c.ttsStatus==='Completed'?'imported':'pending')}>{c.ttsStatus}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{marginTop:12}}>
+                <button className="btn" disabled={generating} onClick={generateAll}>
+                  {generating? 'Generating...' : 'Generate All (mock)'}
+                </button>
+              </div>
+              <p style={{fontSize:11.5,color:'var(--ink-faint)',marginTop:10}}>
+                No real TTS provider is configured in this demo. Connect one in Settings (server-side only — API keys are never exposed to the browser) to generate real audio.
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ExportPage({manuscript,chunks,ttsQueue,download}){
+  if(!manuscript) return <div className="card empty"><div className="big">⇪</div>Nothing to export yet — build a manuscript first.</div>;
+  const project = {
+    title:'Level System vs Cultivation Methods', author:'Demo Author',
+    rightsType:'My Own Content', manuscript, chunkCount:chunks.length,
+    audioReady: ttsQueue.filter(c=>c.ttsStatus==='Completed').length
   };
-}
-function saveProject(showToast){
-  Store.set('vf_project', getProjectData());
-  if(showToast) toast('Project saved');
-}
-function loadProject(){
-  const p = Store.get('vf_project', null);
-  if(p){
-    editor.value = p.text || '';
-    document.getElementById('projectName').value = p.name || 'Untitled Project';
-    if(p.settings){
-      Object.assign(settings, p.settings);
-    }
-  }
-  updateStats();
-}
-
-/* ---------- Timeline ---------- */
-let currentSentences = [];
-function refreshTimeline(){
-  currentSentences = Engine.loadText(editor.value);
-  const list = document.getElementById('timelineList');
-  document.getElementById('timelineCount').textContent = currentSentences.length + ' sentence' + (currentSentences.length===1?'':'s');
-  document.getElementById('totalSentences').textContent = currentSentences.length;
-  if(!currentSentences.length){
-    list.innerHTML = '<div class="voice-empty">Your sentences will appear here as you type.</div>';
-    return;
-  }
-  list.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  currentSentences.forEach((s)=>{
-    const row = document.createElement('div');
-    row.className = 'tl-row';
-    row.dataset.index = s.index;
-    row.innerHTML = `<span class="tl-num">${String(s.index+1).padStart(2,'0')}</span><span class="tl-text">${escapeHtml(cleanDisplay(s.text))}</span>`;
-    row.addEventListener('click', ()=>{
-      Engine.jumpTo(s.index, buildRuntimeSettings());
-      setPlayingUI(true);
-    });
-    frag.appendChild(row);
-  });
-  list.appendChild(frag);
-}
-function escapeHtml(str){
-  const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+  return (
+    <div className="card">
+      <div className="section-title">Text exports</div>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap',marginBottom:18}}>
+        <button className="btn ghost" onClick={()=>download('manuscript.txt', manuscript)}>Export TXT</button>
+        <button className="btn ghost" onClick={()=>download('manuscript.md', manuscript)}>Export Markdown</button>
+        <button className="btn ghost" onClick={()=>download('manuscript.json', JSON.stringify({manuscript},null,2),'application/json')}>Export JSON</button>
+      </div>
+      <div className="section-title">Project package</div>
+      <button className="btn" onClick={()=>download('novelforge-project.json', JSON.stringify(project,null,2),'application/json')}>
+        Export Project Package
+      </button>
+      <p style={{fontSize:11.5,color:'var(--ink-faint)',marginTop:14}}>
+        Audio export (MP3/WAV) becomes available once a real TTS provider is connected and chunks are generated.
+      </p>
+    </div>
+  );
 }
 
-/* ---------- Voice list UI ---------- */
-function renderVoiceList(){
-  const listEl = document.getElementById('voiceList');
-  const search = document.getElementById('voiceSearch').value.trim().toLowerCase();
-  const langFilter = document.getElementById('voiceLangFilter').value;
-  const sortMode = document.getElementById('voiceSort').value;
-
-  let voices = VoiceManager.voices.slice();
-  if(!voices.length){
-    listEl.innerHTML = '<div class="voice-empty">No voices found on this device/browser. Try a different browser or check your OS speech settings.</div>';
-    document.getElementById('voiceStatus').textContent = '';
-    return;
-  }
-  if(search) voices = voices.filter(v => v.name.toLowerCase().includes(search) || v.lang.toLowerCase().includes(search));
-  if(langFilter) voices = voices.filter(v => v.lang === langFilter);
-
-  if(sortMode === 'favorites'){
-    voices.sort((a,b)=> (VoiceManager.favorites.has(b.voiceURI)?1:0) - (VoiceManager.favorites.has(a.voiceURI)?1:0));
-  } else if(sortMode === 'recent'){
-    const idx = u => { const i = VoiceManager.recent.indexOf(u); return i===-1?999:i; };
-    voices.sort((a,b)=> idx(a.voiceURI) - idx(b.voiceURI));
-  }
-
-  listEl.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  voices.forEach(v=>{
-    const item = document.createElement('div');
-    item.className = 'voice-item' + (v.voiceURI === VoiceManager.selectedURI ? ' selected' : '');
-    const fav = VoiceManager.favorites.has(v.voiceURI);
-    item.innerHTML = `
-      <button class="vstar ${fav?'fav':''}" title="Favorite" data-uri="${escapeHtml(v.voiceURI)}">${fav?'★':'☆'}</button>
-      <span class="vname" title="${escapeHtml(v.name)}">${escapeHtml(v.name)}</span>
-      <span class="vlang">${escapeHtml(v.lang)}${v.localService?' · local':''}</span>
-      <button class="vplay" title="Preview voice" data-uri="${escapeHtml(v.voiceURI)}">▶</button>
-    `;
-    item.addEventListener('click', (e)=>{
-      if(e.target.closest('.vstar') || e.target.closest('.vplay')) return;
-      VoiceManager.select(v.voiceURI);
-      renderVoiceList();
-    });
-    item.querySelector('.vstar').addEventListener('click', (e)=>{
-      e.stopPropagation();
-      VoiceManager.toggleFavorite(v.voiceURI);
-      renderVoiceList();
-    });
-    item.querySelector('.vplay').addEventListener('click', (e)=>{
-      e.stopPropagation();
-      previewVoice(v);
-    });
-    frag.appendChild(item);
-  });
-  listEl.appendChild(frag);
-  document.getElementById('voiceStatus').textContent = voices.length + ' voice' + (voices.length===1?'':'s') + ' available';
-}
-function previewVoice(v){
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance('This is how I sound. Natural pacing, clear delivery.');
-  u.voice = v; u.rate = settings.rate; u.pitch = settings.pitch; u.volume = settings.volume;
-  speechSynthesis.speak(u);
-}
-function populateLangFilter(){
-  const sel = document.getElementById('voiceLangFilter');
-  const langs = [...new Set(VoiceManager.voices.map(v=>v.lang))].sort();
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">All languages</option>' + langs.map(l=>`<option value="${l}">${l}</option>`).join('');
-  sel.value = cur;
-}
-document.getElementById('voiceSearch').addEventListener('input', renderVoiceList);
-document.getElementById('voiceLangFilter').addEventListener('change', renderVoiceList);
-document.getElementById('voiceSort').addEventListener('change', renderVoiceList);
-
-VoiceManager.init((voices)=>{
-  populateLangFilter();
-  if(!VoiceManager.selectedURI && voices.length){
-    VoiceManager.selectedURI = voices.find(v=>v.default)?.voiceURI || voices[0].voiceURI;
-  }
-  renderVoiceList();
-});
-
-/* ---------- Language detection ---------- */
-function detectLanguage(text){
-  const devanagari = (text.match(/[\u0900-\u097F]/g) || []).length;
-  const latin = (text.match(/[A-Za-z]/g) || []).length;
-  if(devanagari === 0 && latin === 0) return 'Unknown';
-  if(devanagari > 0 && latin > 0) return 'Hinglish';
-  if(devanagari > 0) return 'Hindi';
-  return 'English';
-}
-setInterval(()=>{
-  document.getElementById('detectedLang').textContent = detectLanguage(editor.value);
-}, 1500);
-
-/* ---------- Tabs ---------- */
-document.querySelectorAll('.tab').forEach(tab=>{
-  tab.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-  });
-});
-
-/* ---------- Engine sliders (rail + mini transport, kept in sync) ---------- */
-function syncSliderPair(mainId, miniId, valId, miniValId, key, fmt){
-  const main = document.getElementById(mainId);
-  const mini = document.getElementById(miniId);
-  const valEl = document.getElementById(valId);
-  const miniValEl = document.getElementById(miniValId);
-  function apply(v){
-    settings[key] = parseFloat(v);
-    main.value = v; mini.value = v;
-    valEl.textContent = fmt(settings[key]);
-    miniValEl.textContent = fmt(settings[key]);
-    Store.set('vf_' + key, settings[key]);
-    activePresetName = null;
-    renderPresets();
-  }
-  main.addEventListener('input', ()=>apply(main.value));
-  mini.addEventListener('input', ()=>apply(mini.value));
-  apply(settings[key]);
-}
-syncSliderPair('rateSlider','rateSliderMini','rateVal','miniRate','rate', v=>v.toFixed(2)+'x');
-syncSliderPair('pitchSlider','pitchSliderMini','pitchVal','miniPitch','pitch', v=>v.toFixed(2));
-syncSliderPair('volSlider','volSliderMini','volVal','miniVol','volume', v=>Math.round(v*100)+'%');
-
-document.getElementById('btnResetBasic').addEventListener('click', ()=>{
-  document.getElementById('rateSlider').value = 1; document.getElementById('rateSlider').dispatchEvent(new Event('input'));
-  document.getElementById('pitchSlider').value = 1; document.getElementById('pitchSlider').dispatchEvent(new Event('input'));
-  document.getElementById('volSlider').value = 1; document.getElementById('volSlider').dispatchEvent(new Event('input'));
-});
-
-document.getElementById('naturalMode').addEventListener('change', (e)=>{ settings.naturalMode = e.target.value; Store.set('vf_naturalMode', settings.naturalMode); });
-document.getElementById('pauseIntensity').addEventListener('change', (e)=>{ settings.pauseIntensity = e.target.value; Store.set('vf_pauseIntensity', settings.pauseIntensity); });
-document.getElementById('numberMode').addEventListener('change', (e)=>{ settings.numberMode = e.target.value; Store.set('vf_numberMode', settings.numberMode); });
-document.getElementById('dialogueMode').addEventListener('change', (e)=>{ settings.dialogueMode = e.target.checked; Store.set('vf_dialogueMode', settings.dialogueMode); });
-document.getElementById('naturalMode').value = settings.naturalMode;
-document.getElementById('pauseIntensity').value = settings.pauseIntensity;
-document.getElementById('numberMode').value = settings.numberMode;
-document.getElementById('dialogueMode').checked = settings.dialogueMode;
-
-/* ---------- Presets ---------- */
-function renderPresets(){
-  const grid = document.getElementById('presetGrid');
-  grid.innerHTML = '';
-  const all = [...PRESETS_BUILTIN, ...customPresets];
-  all.forEach(p=>{
-    const btn = document.createElement('button');
-    btn.className = 'preset-btn' + (activePresetName === p.name ? ' active' : '');
-    btn.textContent = p.name;
-    btn.addEventListener('click', ()=>applyPreset(p));
-    grid.appendChild(btn);
-  });
-}
-function applyPreset(p){
-  activePresetName = p.name;
-  Store.set('vf_active_preset', p.name);
-  document.getElementById('rateSlider').value = p.rate; document.getElementById('rateSlider').dispatchEvent(new Event('input'));
-  document.getElementById('pitchSlider').value = p.pitch; document.getElementById('pitchSlider').dispatchEvent(new Event('input'));
-  document.getElementById('pauseIntensity').value = p.pauseIntensity; settings.pauseIntensity = p.pauseIntensity; Store.set('vf_pauseIntensity', p.pauseIntensity);
-  document.getElementById('naturalMode').value = p.naturalMode; settings.naturalMode = p.naturalMode; Store.set('vf_naturalMode', p.naturalMode);
-  activePresetName = p.name;
-  renderPresets();
-  toast('Applied preset: ' + p.name);
-}
-document.getElementById('btnSavePreset').addEventListener('click', ()=>{
-  const name = prompt('Name this preset:');
-  if(!name) return;
-  const p = {name, rate:settings.rate, pitch:settings.pitch, pauseIntensity:settings.pauseIntensity, naturalMode:settings.naturalMode};
-  customPresets = customPresets.filter(c=>c.name !== name);
-  customPresets.push(p);
-  Store.set('vf_custom_presets', customPresets);
-  activePresetName = name;
-  renderPresets();
-  toast('Preset saved');
-});
-renderPresets();
-
-/* ---------- Pronunciation dictionary ---------- */
-function renderPronList(){
-  const list = document.getElementById('pronList');
-  const search = document.getElementById('pronSearch').value.trim().toLowerCase();
-  const rules = settings.pronunciation.filter(r => !search || r.from.toLowerCase().includes(search) || r.to.toLowerCase().includes(search));
-  if(!rules.length){ list.innerHTML = '<div class="voice-empty">No pronunciation rules yet.</div>'; return; }
-  list.innerHTML = '';
-  rules.forEach(r=>{
-    const row = document.createElement('div');
-    row.className = 'pron-row';
-    row.innerHTML = `
-      <input type="checkbox" ${r.enabled?'checked':''} title="Enable/disable">
-      <span class="pr-from">${escapeHtml(r.from)}</span>
-      <span class="pr-arrow">→</span>
-      <span class="pr-to">${escapeHtml(r.to)}</span>
-      <button class="btn-del" title="Delete">✕</button>
-    `;
-    row.querySelector('input').addEventListener('change', (e)=>{
-      r.enabled = e.target.checked;
-      Store.set('vf_pronunciation', settings.pronunciation);
-    });
-    row.querySelector('.btn-del').addEventListener('click', ()=>{
-      settings.pronunciation = settings.pronunciation.filter(x=>x.id !== r.id);
-      Store.set('vf_pronunciation', settings.pronunciation);
-      renderPronList();
-    });
-    list.appendChild(row);
-  });
-}
-document.getElementById('btnAddPron').addEventListener('click', ()=>{
-  const from = document.getElementById('pronFrom').value.trim();
-  const to = document.getElementById('pronTo').value.trim();
-  if(!from || !to){ toast('Enter both fields to add a rule.'); return; }
-  settings.pronunciation.push({id:'p'+Date.now(), from, to, enabled:true});
-  Store.set('vf_pronunciation', settings.pronunciation);
-  document.getElementById('pronFrom').value=''; document.getElementById('pronTo').value='';
-  renderPronList();
-  toast('Rule added');
-});
-document.getElementById('pronSearch').addEventListener('input', renderPronList);
-renderPronList();
-
-/* ---------- Meter (speech activity visualizer) ---------- */
-const meterEl = document.getElementById('meter');
-const METER_BARS = 22;
-for(let i=0;i<METER_BARS;i++){ const bar = document.createElement('i'); meterEl.appendChild(bar); }
-let meterRAF = null;
-function animateMeter(active){
-  const bars = meterEl.querySelectorAll('i');
-  if(!active){
-    bars.forEach(b=>{ b.style.height = '15%'; b.classList.remove('on'); });
-    cancelAnimationFrame(meterRAF);
-    return;
-  }
-  let t = 0;
-  function frame(){
-    t += 1;
-    bars.forEach((b, i)=>{
-      const wave = Math.abs(Math.sin((t*0.09) + i*0.5)) * 0.7 + seededRand(i*13+t*0.3)*0.3;
-      const h = 15 + wave * 80;
-      b.style.height = h + '%';
-      b.classList.toggle('on', h > 30);
-    });
-    meterRAF = requestAnimationFrame(frame);
-  }
-  frame();
-}
-
-/* ---------- Transport wiring ---------- */
-function buildRuntimeSettings(){
-  return {
-    rate: settings.rate, pitch: settings.pitch, volume: settings.volume,
-    naturalMode: settings.naturalMode, pauseIntensity: settings.pauseIntensity,
-    numberMode: settings.numberMode, pronunciation: settings.pronunciation,
-    voice: VoiceManager.getSelected(),
-    getVoiceForChunk: settings.getVoiceForChunk
-  };
-}
-
-const btnPlay = document.getElementById('btnPlay');
-function setPlayingUI(isPlaying){
-  btnPlay.textContent = isPlaying ? '❚❚' : '▶';
-  btnPlay.title = isPlaying ? 'Pause' : 'Play';
-}
-
-Engine.onStateChange = (state)=>{
-  document.getElementById('playState').textContent = state;
-  setPlayingUI(state === 'speaking');
-  animateMeter(state === 'speaking');
-};
-Engine.onSentenceChange = (index)=>{
-  document.getElementById('curSentence').textContent = index >= 0 ? (index+1) : 0;
-  document.querySelectorAll('.tl-row').forEach(r=>r.classList.remove('active'));
-  if(index >= 0){
-    const row = document.querySelector(`.tl-row[data-index="${index}"]`);
-    if(row){ row.classList.add('active'); row.scrollIntoView({block:'nearest', behavior:'smooth'}); }
-  }
-};
-
-btnPlay.addEventListener('click', ()=>{
-  if(!currentSentences.length){ refreshTimeline(); }
-  if(!currentSentences.length){ toast('Write something to speak first.'); return; }
-  if(!VoiceManager.getSelected()){ toast('No voice available in this browser.'); return; }
-  if(Engine.playing){ Engine.pause(); }
-  else { Engine.play(currentSentences, buildRuntimeSettings()); }
-});
-document.getElementById('btnStop').addEventListener('click', ()=>{ Engine.stop(); });
-document.getElementById('btnRestart').addEventListener('click', ()=>{
-  if(!currentSentences.length) return;
-  Engine.restart(buildRuntimeSettings());
-});
-document.getElementById('btnNext').addEventListener('click', ()=>{ if(currentSentences.length) Engine.next(buildRuntimeSettings()); });
-document.getElementById('btnPrev').addEventListener('click', ()=>{ if(currentSentences.length) Engine.prev(buildRuntimeSettings()); });
-
-/* ---------- Init ---------- */
-loadProject();
-document.getElementById('rateSlider').value = settings.rate;
-document.getElementById('pitchSlider').value = settings.pitch;
-document.getElementById('volSlider').value = settings.volume;
-document.getElementById('rateSlider').dispatchEvent(new Event('input'));
-document.getElementById('pitchSlider').dispatchEvent(new Event('input'));
-document.getElementById('volSlider').dispatchEvent(new Event('input'));
-updateStats();
-refreshTimeline();
-
-window.addEventListener('beforeunload', ()=>{ speechSynthesis.cancel(); });
-
-})();
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 </body>
 </html>
